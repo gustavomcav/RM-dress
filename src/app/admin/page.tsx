@@ -136,7 +136,7 @@ export default function Admin() {
       setRoupas(salvas);
       setExcluindoId(null);
       if (editandoId === id) limparFormulario();
-      setMensagem("Roupa excluída do catálogo.");
+      setMensagem("Peça excluída do catálogo.");
       setErro("");
     } catch {
       setErro("Não foi possível salvar a exclusão no servidor.");
@@ -163,12 +163,12 @@ export default function Admin() {
 
   return <main className="admin-page">
     <header className="admin-header"><div className="container"><Link className="logo" href="/"><span>RM</span> <em>Dress</em></Link><Link className="admin-back" href="/"><ArrowLeft size={16} strokeWidth={1.25} /> Voltar à loja</Link></div></header>
-    <div className="container admin-main"><div className="admin-intro"><p className="eyebrow">Painel local</p><h1>Gerenciar roupas</h1><p>Cadastre, edite e exclua peças do catálogo salvo no Neon.</p></div>
+    <div className="container admin-main"><div className="admin-intro"><p className="eyebrow">Painel local</p><h1>Gerenciar peças</h1><p>Cadastre, edite e exclua peças do catálogo salvo no Neon.</p></div>
       <div className="admin-layout">
         <form className="admin-form" onSubmit={salvar} ref={formRef}>
           <div className="admin-form-heading"><h2>{editandoId ? "Editar peça" : "Nova peça"}</h2>{editandoId && <button type="button" onClick={() => { limparFormulario(); setErro(""); }}><X size={15} /> Cancelar edição</button>}</div>
           <div className="admin-form-grid">
-            <label>Tipo de roupa<select value={tipo} onChange={(event) => setTipo(event.target.value as TipoRoupa)}><option value="top">Top</option><option value="calcinha">Calcinha</option><option value="maio">Maiô</option><option value="saida">Saída de praia</option></select></label>
+            <label>Tipo de peça<select value={tipo} onChange={(event) => setTipo(event.target.value as TipoRoupa)}><option value="top">Top</option><option value="calcinha">Calcinha</option><option value="maio">Maiô</option><option value="saida">Saída de praia</option></select></label>
             <label>Nome<input required value={nome} onChange={(event) => setNome(event.target.value)} placeholder="Ex.: Top Cortininha Solar" /></label>
             <label>Preço (R$)<input required type="number" min="0.01" step="0.01" value={preco} onChange={(event) => setPreco(event.target.value)} placeholder="249.00" /></label>
             <label>Cor<input required value={cor} onChange={(event) => setCor(event.target.value)} placeholder="Ex.: Dourado" /></label>
@@ -180,7 +180,7 @@ export default function Admin() {
             <label className="admin-check"><input type="checkbox" checked={vendido} onChange={(event) => setVendido(event.target.checked)} /> Vendida</label>
           </div>
           <div className="admin-photo-field"><label>Foto da peça<input ref={fotoInputRef} type="file" accept="image/*" required={!foto} onChange={(event) => void carregarFoto(event.target.files?.[0])} /></label><div className="admin-photo-preview">{foto ? <Image src={foto} alt="Prévia da peça" fill sizes="180px" unoptimized={foto.startsWith("data:")} /> : <span>Prévia da foto</span>}</div></div>
-          <button className="button button-black admin-submit" type="submit">{editandoId ? "Salvar alterações" : "Cadastrar roupa"} {editandoId ? <Check size={16} strokeWidth={1.25} /> : <Plus size={16} strokeWidth={1.25} />}</button>
+          <button className="button button-black admin-submit" type="submit">{editandoId ? "Salvar alterações" : "Cadastrar peça"} {editandoId ? <Check size={16} strokeWidth={1.25} /> : <Plus size={16} strokeWidth={1.25} />}</button>
           {erro && <p className="feedback" role="alert">{erro}</p>}{mensagem && <p className="admin-success" role="status"><Check size={16} /> {mensagem} <Link href="/">Ver na loja</Link></p>}
         </form>
         <aside className="admin-catalog"><h2>Peças cadastradas <span>{roupas.length}</span></h2><div className="admin-bulk-actions"><button type="button" disabled={quantidadeVendidas === 0 || apagandoVendidas} onClick={() => setConfirmandoVendidas(true)}><Trash2 size={14} strokeWidth={1.5} /> Excluir todas as vendidas ({quantidadeVendidas})</button>{confirmandoVendidas && <div className="admin-delete-confirm"><p>Excluir do Neon todas as {quantidadeVendidas} {quantidadeVendidas === 1 ? "peça vendida" : "peças vendidas"}? Essa ação não pode ser desfeita pelo painel.</p><button type="button" disabled={apagandoVendidas} onClick={() => void excluirVendidas()}>{apagandoVendidas ? "Excluindo..." : "Confirmar exclusão"}</button><button type="button" disabled={apagandoVendidas} onClick={() => setConfirmandoVendidas(false)}>Cancelar</button></div>}</div><div className="admin-catalog-list">{roupas.length === 0 && <p className="admin-empty">Catálogo vazio. Cadastre a primeira peça no formulário.</p>}{roupas.map((roupa) => <div className="admin-catalog-item" key={roupa.id}><div className="admin-catalog-image"><Image src={roupa.foto} alt="" fill sizes="70px" unoptimized={roupa.foto.startsWith("data:")} /></div><div className="admin-catalog-info"><strong>{roupa.nome}</strong><span>{roupa.rotuloTipo} · {roupa.cor} · {roupa.tamanho}</span><span>{formatarPreco(roupa.precoCentavos)} · {roupa.vendido ? "Vendida" : "À venda"}</span><span>{roupa.parcelamentoTexto}</span><div className="admin-item-actions"><button type="button" onClick={() => editar(roupa)}><Pencil size={13} strokeWidth={1.5} /> Editar</button><button type="button" onClick={() => setExcluindoId(roupa.id)}><Trash2 size={13} strokeWidth={1.5} /> Excluir</button></div>{excluindoId === roupa.id && <div className="admin-delete-confirm"><p>Excluir “{roupa.nome}” do catálogo?</p><button type="button" onClick={() => excluir(roupa.id)}>Confirmar exclusão</button><button type="button" onClick={() => setExcluindoId(null)}>Cancelar</button></div>}</div></div>)}</div></aside>

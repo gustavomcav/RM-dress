@@ -154,9 +154,9 @@ export function PaginaCatalogo({ modo, parametros = parametrosVazios }: { modo: 
 
     <section className="catalog-intro container">
       <p className="eyebrow">RM Dress · Coleção</p>
-      <h1>{modo === "novidades" ? "Todas as novidades" : "Todas as roupas"}</h1>
+      <h1>{modo === "novidades" ? "Todas as novidades" : "Todas as peças"}</h1>
       {modo === "novidades" && <p>Explore a seleção da coleção.</p>}
-      <div className="catalog-tabs" aria-label="Páginas do catálogo"><Link href="/novidades" aria-current={modo === "novidades" ? "page" : undefined}>Novidades</Link><Link href="/roupas" aria-current={modo === "roupas" ? "page" : undefined}>Todas as roupas</Link></div>
+      <div className="catalog-tabs" aria-label="Páginas do catálogo"><Link href="/novidades" aria-current={modo === "novidades" ? "page" : undefined}>Novidades</Link><Link href="/roupas" aria-current={modo === "roupas" ? "page" : undefined}>Todas as peças</Link></div>
     </section>
 
     {modo === "roupas" && <form className="catalog-filters container" onSubmit={aplicar}>
@@ -178,13 +178,13 @@ export function PaginaCatalogo({ modo, parametros = parametrosVazios }: { modo: 
       <button className="button button-black catalog-filter-submit" type="submit">Aplicar filtros <ArrowRight size={15} strokeWidth={1.25} /></button>
     </form>}
 
-    <section className="catalog-results container" id="lista-roupas" aria-label={modo === "novidades" ? "Novidades" : "Roupas"}>
+    <section className="catalog-results container" id="lista-roupas" aria-label={modo === "novidades" ? "Novidades" : "Peças"}>
       <div className="catalog-results-heading"><h2>{modo === "novidades" ? "Peças selecionadas" : "Peças da coleção"}</h2><span>{modo === "roupas" ? `${filtradas.length} ${filtradas.length === 1 ? "peça" : "peças"} · Página ${paginaAtual} de ${totalPaginas}` : `${roupas.length} ${roupas.length === 1 ? "peça" : "peças"}`}</span></div>
       {(modo === "novidades" ? carregandoNovidades : loja.carregando) ? <p className="catalog-message">Carregando peças...</p> : loja.erro && !loja.roupas.length ? <p className="catalog-message" role="alert">{loja.erro}</p> : roupas.length === 0 ? <p className="catalog-message">{modo === "roupas" ? "Nenhuma peça corresponde aos filtros escolhidos." : "Novas peças chegam em breve."}</p> : <div className="catalog-product-grid">{roupas.map((roupa) => <article className="product-card" key={roupa.id}>
         <button className="product-image product-photo-button" type="button" onClick={() => { setDetalhe(roupa); loja.setErro(""); }} aria-label={`Ver detalhes de ${roupa.nome}`}><Image src={roupa.foto} alt={roupa.nome} fill sizes="(max-width: 760px) 50vw, 25vw" unoptimized={roupa.foto.startsWith("data:")} /></button>
         <div className="product-details"><h3>{roupa.nome}</h3><p className="product-meta">{roupa.cor} · {roupa.rotuloTipo} · {roupa.tamanho}</p><p className="price">{formatarPreco(roupa.precoCentavos)}</p><p className="installment">{roupa.parcelamentoTexto}</p><button className="product-action" type="button" onClick={() => void comprarRoupa(roupa)}>Comprar</button></div>
       </article>)}</div>}
-      {modo === "roupas" && !loja.carregando && filtradas.length > 0 && <nav className="catalog-pagination" aria-label="Paginação das roupas">
+      {modo === "roupas" && !loja.carregando && filtradas.length > 0 && <nav className="catalog-pagination" aria-label="Paginação das peças">
         {paginaAtual > 1 ? <Link href={urlDaPagina(aplicados, paginaAtual - 1)} scroll={false} onClick={() => document.getElementById("lista-roupas")?.scrollIntoView({ behavior: "smooth" })}>Anterior</Link> : <span className="pagination-disabled">Anterior</span>}
         {Array.from({ length: totalPaginas }, (_, indice) => indice + 1).map((pagina) => <Link key={pagina} href={urlDaPagina(aplicados, pagina)} aria-label={`Página ${pagina}`} aria-current={pagina === paginaAtual ? "page" : undefined} scroll={false} onClick={() => document.getElementById("lista-roupas")?.scrollIntoView({ behavior: "smooth" })}>{pagina}</Link>)}
         {paginaAtual < totalPaginas ? <Link href={urlDaPagina(aplicados, paginaAtual + 1)} scroll={false} onClick={() => document.getElementById("lista-roupas")?.scrollIntoView({ behavior: "smooth" })}>Próxima</Link> : <span className="pagination-disabled">Próxima</span>}
