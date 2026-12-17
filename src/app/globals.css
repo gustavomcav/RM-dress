@@ -209,12 +209,18 @@ body:has(.home-loading) { overflow: hidden; }
   .product-grid { gap: 27px 10px; }
   .product-details h3 { min-height: 42px; font-size: 9px; }
   .installment { font-size: 9px; line-height: 1.5; }
-  .builder-heading p { font-size: 12px; line-height: 1.6; }
+  .builder-heading { text-align: center; }
+  .builder-heading p { max-width: 340px; margin-right: auto; margin-left: auto; font-size: 12px; line-height: 1.6; }
   .builder-grid { grid-template-columns: 1fr; gap: 35px; }
   .builder-item { display: block; }
+  .builder-item h3 { text-align: center; }
   .builder-image { width: min(100%, 260px); aspect-ratio: 3/4; }
-  .builder-item-title { margin-top: 14px; }
-  .builder-summary { display: block; padding: 20px; }
+  .builder-image { margin-inline: auto; }
+  .builder-item-title { align-items: center; margin-top: 14px; text-align: center; }
+  .builder-select-label, .size-label { text-align: center; }
+  .builder-select-label select { width: min(100%, 260px); margin-right: auto; margin-left: auto; }
+  .size-options { justify-content: center; }
+  .builder-summary { display: block; padding: 20px; text-align: center; }
   .builder-summary .button { width: 100%; justify-content: space-between; margin-top: 18px; }
   .footer-grid { gap: 30px 18px; }
   .footer-col h3 { font-size: 9px; }
