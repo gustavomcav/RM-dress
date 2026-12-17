@@ -175,7 +175,7 @@ body:has(.home-loading) { overflow: hidden; }
   .container { padding: 0 22px; }
   .section-space { padding-top: 70px; padding-bottom: 75px; }
   .hero { height: 75svh; min-height: 570px; }
-  .hero-image { object-position: 60% center; }
+  .hero-image { object-position: right center; }
   .hero-overlay { background: linear-gradient(90deg, #050505c9, #05050591 60%, #05050560), linear-gradient(0deg, #0505056c, transparent 30%); }
   .hero-content { transform: translateY(-34%); }
   .hero h1 { font-size: clamp(45px, 8vw, 60px); }
@@ -191,7 +191,7 @@ body:has(.home-loading) { overflow: hidden; }
 
 @media (max-width: 560px) {
   .hero { min-height: 600px; height: 78svh; }
-  .hero-image { object-position: 67% center; }
+  .hero-image { object-position: right center; }
   .hero-content { transform: translateY(-28%); }
   .hero h1 { max-width: 335px; font-size: 48px; }
   .hero-description { max-width: 335px; font-size: 12px; }
