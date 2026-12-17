@@ -121,11 +121,10 @@ body:has(.home-loading) { overflow: hidden; }
 .builder-summary small { color: var(--muted); font-size: 11px; }
 
 .footer { padding: 63px 0 27px; color: #fff; background: var(--black); }
-.footer-grid { display: grid; grid-template-columns: 1.25fr 1fr 1fr 1.25fr; gap: 38px; }
+.footer-grid { display: grid; grid-template-columns: 1fr 1fr 1.25fr; gap: 38px; }
 .footer .logo { font-size: 28px; }
 .footer .logo span { color: #fff; }
 .footer .logo em { color: var(--gold); }
-.footer-brand p { max-width: 230px; color: #aaa; font-size: 11px; line-height: 1.8; }
 .footer-col h3 { margin: 4px 0 20px; color: var(--gold); }
 .footer-col a { display: block; width: fit-content; margin-bottom: 11px; color: #c9c9c9; font-size: 11px; line-height: 1.4; }
 .footer-col a:hover { color: var(--gold); }
@@ -136,6 +135,8 @@ body:has(.home-loading) { overflow: hidden; }
 .footer-newsletter button { display: inline-flex; align-items: center; gap: 8px; padding: 0 0 0 12px; border: 0; background: none; color: var(--gold); font-size: 9px; font-weight: 500; letter-spacing: .13em; text-transform: uppercase; }
 .newsletter-success { display: flex; align-items: center; gap: 5px; margin-top: 11px; color: var(--gold); font-size: 10px; line-height: 1.5; }
 .footer-bottom { display: flex; justify-content: space-between; gap: 20px; margin-top: 47px; padding-top: 23px; border-top: 1px solid #ffffff22; color: #888; font-size: 10px; letter-spacing: .04em; }
+.footer-bottom a { color: var(--gold); }
+.footer-bottom a:hover { color: #fff; }
 
 .drawer-backdrop { position: fixed; z-index: 40; inset: 0; background: #0009; }
 .bag-drawer { position: absolute; top: 0; right: 0; bottom: 0; display: flex; flex-direction: column; width: min(440px, 100%); padding: 25px; background: #fff; box-shadow: -5px 0 30px #0002; }
@@ -217,7 +218,7 @@ body:has(.home-loading) { overflow: hidden; }
   .builder-summary .button { width: 100%; justify-content: space-between; margin-top: 18px; }
   .footer-grid { gap: 30px 18px; }
   .footer-col h3 { font-size: 9px; }
-  .footer-col a, .footer-brand p, .footer-newsletter p { font-size: 10px; }
+  .footer-col a, .footer-newsletter p { font-size: 10px; }
   .footer-bottom { flex-direction: column; gap: 10px; margin-top: 38px; font-size: 9px; }
 }
 

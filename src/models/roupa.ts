@@ -19,6 +19,10 @@ export interface DadosRoupa {
 
 export type RoupaDaApi = DadosRoupa & { parcelamentoTexto: string };
 
+export function nomeComMarca(roupa: Pick<DadosRoupa, "nome" | "marca">): string {
+	return `${roupa.nome} - ${roupa.marca}`;
+}
+
 export abstract class Roupa {
   abstract readonly tipo: TipoRoupa;
 
