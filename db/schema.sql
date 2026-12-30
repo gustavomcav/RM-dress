@@ -5,6 +5,7 @@ CREATE TABLE IF NOT EXISTS roupas (
   preco_centavos INTEGER NOT NULL CHECK (preco_centavos > 0),
   cor TEXT NOT NULL,
   vendido BOOLEAN NOT NULL DEFAULT FALSE,
+  reservado BOOLEAN NOT NULL DEFAULT FALSE,
   estampa BOOLEAN NOT NULL DEFAULT FALSE,
   tamanho TEXT NOT NULL CHECK (tamanho IN ('PP', 'P', 'M', 'G', 'GG')),
   marca TEXT NOT NULL,

@@ -9,6 +9,7 @@ export interface DadosRoupa {
   precoCentavos: number;
   cor: string;
   vendido: boolean;
+  reservado: boolean;
   estampa: boolean;
   tamanho: Tamanho;
   marca: string;
@@ -32,6 +33,7 @@ export abstract class Roupa {
     public precoCentavos: number,
     public cor: string,
     public vendido: boolean,
+    public reservado: boolean,
     public estampa: boolean,
     public tamanho: Tamanho,
     public marca: string,
@@ -57,6 +59,7 @@ export abstract class Roupa {
       precoCentavos: this.precoCentavos,
       cor: this.cor,
       vendido: this.vendido,
+      reservado: this.reservado,
       estampa: this.estampa,
       tamanho: this.tamanho,
       marca: this.marca,
@@ -73,7 +76,7 @@ export class Maio extends Roupa { readonly tipo = "maio" as const; }
 export class SaidaDePraia extends Roupa { readonly tipo = "saida" as const; }
 
 export function criarRoupa(dados: DadosRoupa & { parcelamentoTexto?: string }): Roupa {
-  const args = [dados.id, dados.nome, dados.precoCentavos, dados.cor, dados.vendido, dados.estampa, dados.tamanho, dados.marca, dados.foto, dados.dataLancamento, dados.quantidadeParcelas, dados.parcelamentoTexto ?? ""] as const;
+  const args = [dados.id, dados.nome, dados.precoCentavos, dados.cor, dados.vendido, dados.reservado, dados.estampa, dados.tamanho, dados.marca, dados.foto, dados.dataLancamento, dados.quantidadeParcelas, dados.parcelamentoTexto ?? ""] as const;
   switch (dados.tipo) {
     case "top": return new Top(...args);
     case "calcinha": return new Calcinha(...args);

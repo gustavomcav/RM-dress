@@ -1,0 +1,1 @@
+ALTER TABLE public.roupas ADD COLUMN IF NOT EXISTS reservado_ate TIMESTAMPTZ;

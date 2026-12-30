@@ -18,6 +18,7 @@ function mapearRoupa(row: Record<string, unknown>): DadosRoupa {
     precoCentavos: Number(row.preco_centavos),
     cor: String(row.cor),
     vendido: Boolean(row.vendido),
+    reservado: Boolean(row.reservado),
     estampa: Boolean(row.estampa),
     tamanho: row.tamanho as DadosRoupa["tamanho"],
     marca: String(row.marca),
@@ -30,20 +31,21 @@ function mapearRoupa(row: Record<string, unknown>): DadosRoupa {
 }
 
 export async function lerTodas(): Promise<DadosRoupa[]> {
-  const rows = await banco()`SELECT id, tipo, nome, preco_centavos, cor, vendido, estampa,
+  const rows = await banco()`SELECT id, tipo, nome, preco_centavos, cor, vendido, reservado, estampa,
     tamanho, marca, foto, data_lancamento, quantidade_parcelas
     FROM roupas ORDER BY data_lancamento DESC, id DESC`;
   return rows.map(mapearRoupa);
 }
 
 export async function salvarRoupa(roupa: DadosRoupa): Promise<DadosRoupa[]> {
-  await banco()`INSERT INTO roupas (id, tipo, nome, preco_centavos, cor, vendido, estampa,
+  await banco()`INSERT INTO roupas (id, tipo, nome, preco_centavos, cor, vendido, reservado, estampa,
     tamanho, marca, foto, data_lancamento, quantidade_parcelas)
     VALUES (${roupa.id}, ${roupa.tipo}, ${roupa.nome}, ${roupa.precoCentavos}, ${roupa.cor},
-    ${roupa.vendido}, ${roupa.estampa}, ${roupa.tamanho}, ${roupa.marca}, ${roupa.foto},
+    ${roupa.vendido}, ${roupa.reservado}, ${roupa.estampa}, ${roupa.tamanho}, ${roupa.marca}, ${roupa.foto},
     ${roupa.dataLancamento}, ${roupa.quantidadeParcelas})
     ON CONFLICT (id) DO UPDATE SET tipo = EXCLUDED.tipo, nome = EXCLUDED.nome,
     preco_centavos = EXCLUDED.preco_centavos, cor = EXCLUDED.cor, vendido = EXCLUDED.vendido,
+    reservado = EXCLUDED.reservado,
     estampa = EXCLUDED.estampa, tamanho = EXCLUDED.tamanho, marca = EXCLUDED.marca,
     foto = EXCLUDED.foto, data_lancamento = EXCLUDED.data_lancamento,
     quantidade_parcelas = EXCLUDED.quantidade_parcelas`;
@@ -72,9 +74,11 @@ export function validarRoupas(valor: unknown): valor is DadosRoupa[] {
       typeof item.nome === "string" && !!item.nome.trim() &&
       Number.isSafeInteger(item.precoCentavos) && (item.precoCentavos as number) > 0 &&
       typeof item.cor === "string" && typeof item.marca === "string" &&
+      typeof item.reservado === "boolean" &&
       typeof item.foto === "string" && !!item.foto &&
       typeof item.dataLancamento === "string" &&
-      typeof item.vendido === "boolean" && typeof item.estampa === "boolean" &&
+      typeof item.vendido === "boolean" && !(item.vendido && item.reservado) &&
+      typeof item.estampa === "boolean" &&
       tamanhos.includes(item.tamanho as typeof tamanhos[number]) &&
       Number.isInteger(item.quantidadeParcelas) && (item.quantidadeParcelas as number) >= 1 && (item.quantidadeParcelas as number) <= 12;
   });
@@ -91,13 +95,13 @@ export function apresentar(roupa: DadosRoupa): RoupaDaApi {
 }
 
 export async function listarNovidades(limite: number): Promise<RoupaDaApi[]> {
-  return (await lerTodas()).filter((roupa) => !roupa.vendido)
+  return (await lerTodas()).filter((roupa) => !roupa.vendido && !roupa.reservado)
     .sort((a, b) => b.dataLancamento.localeCompare(a.dataLancamento) || b.id.localeCompare(a.id))
     .slice(0, limite).map(apresentar);
 }
 
 export async function listarDestaques(limite: number): Promise<RoupaDaApi[]> {
-  return (await lerTodas()).filter((roupa) => !roupa.vendido)
+  return (await lerTodas()).filter((roupa) => !roupa.vendido && !roupa.reservado)
     .sort((a, b) => b.precoCentavos - a.precoCentavos || b.dataLancamento.localeCompare(a.dataLancamento) || b.id.localeCompare(a.id))
     .slice(0, limite).map(apresentar);
 }
@@ -106,7 +110,7 @@ export async function cotar(ids: string[]): Promise<{ precoCentavos: number; par
   if (!ids.length || new Set(ids).size !== ids.length) return null;
   const catalogo = await lerTodas();
   const roupas = ids.map((id) => catalogo.find((roupa) => roupa.id === id));
-  if (roupas.some((roupa) => !roupa || roupa.vendido)) return null;
+  if (roupas.some((roupa) => !roupa || roupa.vendido || roupa.reservado)) return null;
   const validas = roupas as DadosRoupa[];
   const precoCentavos = validas.reduce((total, roupa) => total + roupa.precoCentavos, 0);
   const parcelas = Math.min(...validas.map((roupa) => roupa.quantidadeParcelas));
@@ -118,7 +122,7 @@ export async function finalizar(ids: string[]): Promise<boolean> {
   const [resultado] = await banco()`
     WITH disponiveis AS MATERIALIZED (
       SELECT id FROM roupas
-      WHERE id = ANY(${ids}::text[]) AND vendido = FALSE
+      WHERE id = ANY(${ids}::text[]) AND vendido = FALSE AND reservado = FALSE
       ORDER BY id
       FOR UPDATE
     ), atualizadas AS (
