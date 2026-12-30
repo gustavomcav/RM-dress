@@ -46,6 +46,7 @@ export async function salvarRoupa(roupa: DadosRoupa): Promise<DadosRoupa[]> {
     ON CONFLICT (id) DO UPDATE SET tipo = EXCLUDED.tipo, nome = EXCLUDED.nome,
     preco_centavos = EXCLUDED.preco_centavos, cor = EXCLUDED.cor, vendido = EXCLUDED.vendido,
     reservado = EXCLUDED.reservado,
+    reserva_checkout_id = CASE WHEN EXCLUDED.reservado THEN roupas.reserva_checkout_id ELSE NULL END,
     estampa = EXCLUDED.estampa, tamanho = EXCLUDED.tamanho, marca = EXCLUDED.marca,
     foto = EXCLUDED.foto, data_lancamento = EXCLUDED.data_lancamento,
     quantidade_parcelas = EXCLUDED.quantidade_parcelas`;
@@ -117,20 +118,58 @@ export async function cotar(ids: string[]): Promise<{ precoCentavos: number; par
   return { precoCentavos, parcelamentoTexto: calcularParcelamento(precoCentavos, parcelas) };
 }
 
-export async function finalizar(ids: string[]): Promise<boolean> {
-  if (!ids.length || new Set(ids).size !== ids.length) return false;
+export async function reservarRoupas(checkoutId: string, roupas: DadosRoupa[]): Promise<boolean> {
+  if (!roupas.length || new Set(roupas.map((roupa) => roupa.id)).size !== roupas.length) return false;
+  const esperado = JSON.stringify(roupas.map(({ id, nome, precoCentavos, tamanho, marca }) => ({
+    id, nome, preco_centavos: precoCentavos, tamanho, marca,
+  })));
   const [resultado] = await banco()`
     WITH disponiveis AS MATERIALIZED (
-      SELECT id FROM roupas
-      WHERE id = ANY(${ids}::text[]) AND vendido = FALSE AND reservado = FALSE
-      ORDER BY id
-      FOR UPDATE
+      SELECT r.id FROM roupas r
+      JOIN jsonb_to_recordset(${esperado}::jsonb)
+        AS e(id text, nome text, preco_centavos integer, tamanho text, marca text)
+        ON r.id = e.id AND r.nome = e.nome AND r.preco_centavos = e.preco_centavos
+          AND r.tamanho = e.tamanho AND r.marca = e.marca
+      WHERE r.vendido = FALSE AND r.reservado = FALSE
+      ORDER BY r.id
+      FOR UPDATE OF r
     ), atualizadas AS (
-      UPDATE roupas SET vendido = TRUE
+      UPDATE roupas SET reservado = TRUE, reserva_checkout_id = ${checkoutId}
       WHERE id IN (SELECT id FROM disponiveis)
-        AND (SELECT count(*) FROM disponiveis) = ${ids.length}
+        AND (SELECT count(*) FROM disponiveis) = ${roupas.length}
+      RETURNING id
+    ), registro AS (
+      INSERT INTO checkout_reservas (checkout_id, roupa_ids)
+      SELECT ${checkoutId}, array_agg(id) FROM atualizadas
+      HAVING count(*) = ${roupas.length}
+      RETURNING checkout_id
+    )
+    SELECT count(*)::int AS total FROM registro`;
+  return Number(resultado.total) === 1;
+}
+
+export async function aplicarEventoCheckout(eventId: string, checkoutId: string, evento: "CHECKOUT_PAID" | "CHECKOUT_CANCELED" | "CHECKOUT_EXPIRED") {
+  const status = evento === "CHECKOUT_PAID" ? "PAID" : evento === "CHECKOUT_CANCELED" ? "CANCELED" : "EXPIRED";
+  const [resultado] = await banco()`
+    WITH novo_evento AS (
+      INSERT INTO asaas_webhook_eventos (event_id, checkout_id, evento)
+      VALUES (${eventId}, ${checkoutId}, ${evento})
+      ON CONFLICT (event_id) DO NOTHING
+      RETURNING event_id
+    ), transicao AS (
+      UPDATE checkout_reservas SET status = ${status}
+      WHERE checkout_id = ${checkoutId} AND status = 'ACTIVE'
+        AND EXISTS (SELECT 1 FROM novo_evento)
+      RETURNING roupa_ids
+    ), atualizadas AS (
+      UPDATE roupas
+      SET vendido = CASE WHEN ${status} = 'PAID' THEN TRUE ELSE vendido END,
+          reservado = FALSE, reserva_checkout_id = NULL
+      WHERE reserva_checkout_id = ${checkoutId}
+        AND id IN (SELECT unnest(roupa_ids) FROM transicao)
       RETURNING id
     )
-    SELECT count(*)::int AS total FROM atualizadas`;
-  return Number(resultado.total) === ids.length;
+    SELECT (SELECT count(*)::int FROM novo_evento) AS novo,
+           (SELECT count(*)::int FROM atualizadas) AS roupas_atualizadas`;
+  return { novo: Number(resultado.novo) === 1, roupasAtualizadas: Number(resultado.roupas_atualizadas) };
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { type Roupa } from "@/models/roupa";
 import { lerCarrinho, lerCatalogo, salvarCarrinho, type ItemCarrinho } from "@/lib/loja";
 
@@ -22,6 +22,8 @@ export function useLoja() {
   const [cotacaoSacola, setCotacaoSacola] = useState<Cotacao | null>(null);
   const [erro, setErro] = useState("");
   const [compraConcluida, setCompraConcluida] = useState(false);
+  const [comprando, setComprando] = useState(false);
+  const compraEmAndamento = useRef(false);
 
   useEffect(() => {
     let ativo = true;
@@ -32,7 +34,15 @@ export function useLoja() {
       const disponiveis = atuais.filter((item) => item.produtos.every(({ id }) => catalogo.some((roupa) => roupa.id === id)));
       const atualizados = await Promise.all(disponiveis.map(async (item) => {
         const cotacao = await cotar(item.produtos.map(({ id }) => id));
-        return cotacao ? { ...item, ...cotacao } : null;
+        if (!cotacao) return null;
+        const pecas = item.produtos.map(({ id }) => catalogo.find((roupa) => roupa.id === id)!);
+        return {
+          ...item,
+          nome: pecas.length === 1 ? pecas[0].nome : "Conjunto personalizado",
+          foto: pecas[0].foto,
+          produtos: pecas.map((roupa) => ({ id: roupa.id, tamanho: roupa.tamanho })),
+          ...cotacao,
+        };
       }));
       if (!ativo) return;
       const validos = atualizados.filter((item): item is ItemCarrinho => item !== null);
@@ -99,26 +109,37 @@ export function useLoja() {
   }
 
   async function comprar(): Promise<boolean> {
-    const ids = lerCarrinho().flatMap((item) => item.produtos.map((produto) => produto.id));
-    if (!ids.length) return false;
+    if (compraEmAndamento.current) return false;
+    const itens = lerCarrinho().flatMap((item) => item.produtos.map((produto) => {
+      const roupa = roupas.find((peca) => peca.id === produto.id);
+      return roupa ? { id: roupa.id, nome: roupa.nome, precoCentavos: roupa.precoCentavos, tamanho: produto.tamanho, marca: roupa.marca } : null;
+    }));
+    if (!itens.length || itens.some((item) => !item)) {
+      setErro("Uma peça não está mais disponível. Atualize a sacola.");
+      return false;
+    }
+    compraEmAndamento.current = true;
+    setComprando(true);
     try {
-      const resposta = await fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ids }) });
+      const resposta = await fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ itens }) });
       if (!resposta.ok) {
-        setErro("Uma das peças já foi vendida. Atualize a sacola antes de continuar.");
+        const dados = await resposta.json().catch(() => null) as { erro?: string } | null;
+        setErro(dados?.erro || "Não foi possível criar o checkout. Tente novamente.");
         return false;
       }
-      salvarCarrinho([]);
-      setCarrinho([]);
-      setCotacaoSacola(null);
-      setRoupas(await lerCatalogo());
+      const dados = await resposta.json() as { link?: string };
+      if (!dados.link) throw new Error("Link ausente");
       setErro("");
-      setCompraConcluida(true);
+      window.location.assign(dados.link);
       return true;
     } catch {
-      setErro("Não foi possível concluir a compra simulada.");
+      setErro("Não foi possível abrir o checkout. Tente novamente.");
       return false;
+    } finally {
+      compraEmAndamento.current = false;
+      setComprando(false);
     }
   }
 
-  return { roupas, carregando, carrinho, cotacaoSacola, erro, setErro, compraConcluida, setCompraConcluida, adicionar, remover, comprar };
+  return { roupas, carregando, carrinho, cotacaoSacola, erro, setErro, compraConcluida, setCompraConcluida, comprando, adicionar, remover, comprar };
 }
