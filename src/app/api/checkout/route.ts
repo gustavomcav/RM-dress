@@ -1,4 +1,5 @@
-import { lerTodas, reservarRoupas } from "@/lib/catalogo-servidor";
+import { checkoutEstaAtivo, lerTodas, reservarRoupas } from "@/lib/catalogo-servidor";
+import { definirCookieCheckout, lerSessaoCheckout } from "@/lib/sessao-checkout";
 import type { DadosRoupa } from "@/models/roupa";
 
 export const runtime = "nodejs";
@@ -29,6 +30,13 @@ async function cancelarCheckout(apiUrl: string, chave: string, id: string): Prom
 }
 
 export async function POST(request: Request) {
+  const sessao = lerSessaoCheckout(request);
+  if (sessao && await checkoutEstaAtivo(sessao.id)) {
+    return Response.json({ erro: "Você já tem uma compra pendente. Finalize ou cancele antes de iniciar outra." }, { status: 409 });
+  }
+  if (!process.env.ASAAS_WEBHOOK_TOKEN) {
+    return Response.json({ erro: "Sessão de checkout não configurada." }, { status: 503 });
+  }
   const dados: unknown = await request.json().catch(() => null);
   const itens = (dados as { itens?: unknown } | null)?.itens;
   if (!itensValidos(itens) || new Set(itens.map((item) => item.id)).size !== itens.length) {
@@ -106,5 +114,7 @@ export async function POST(request: Request) {
     await cancelarCheckout(apiUrl, chave, id);
     return Response.json({ erro: "Não foi possível reservar as peças." }, { status: 500 });
   }
-  return Response.json({ link: destino.toString() });
+  const sucesso = Response.json({ link: destino.toString() });
+  definirCookieCheckout(sucesso, request, { id, link: destino.toString() });
+  return sucesso;
 }

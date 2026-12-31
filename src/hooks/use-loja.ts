@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { type Roupa } from "@/models/roupa";
 import { lerCarrinho, lerCatalogo, salvarCarrinho, type ItemCarrinho } from "@/lib/loja";
+import { useCheckoutPendente } from "@/components/checkout-pendente-provider";
 
 export interface Cotacao {
   precoCentavos: number;
@@ -16,6 +17,7 @@ export async function cotar(ids: string[]): Promise<Cotacao | null> {
 }
 
 export function useLoja() {
+  const checkoutPendente = useCheckoutPendente();
   const [roupas, setRoupas] = useState<Roupa[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [carrinho, setCarrinho] = useState<ItemCarrinho[]>([]);
@@ -64,6 +66,10 @@ export function useLoja() {
 
   async function adicionar(ids: string[]): Promise<boolean> {
     try {
+      if (await checkoutPendente.verificar()) {
+        setErro("Finalize ou cancele sua compra pendente antes de adicionar peças.");
+        return false;
+      }
       const catalogo = await lerCatalogo();
       const sacola = lerCarrinho();
       const pecas = ids.map((id) => catalogo.find((roupa) => roupa.id === id));
@@ -110,6 +116,15 @@ export function useLoja() {
 
   async function comprar(): Promise<boolean> {
     if (compraEmAndamento.current) return false;
+    try {
+      if (await checkoutPendente.verificar()) {
+        setErro("Finalize ou cancele sua compra pendente antes de iniciar outra.");
+        return false;
+      }
+    } catch {
+      setErro("Não foi possível verificar sua compra pendente. Tente novamente.");
+      return false;
+    }
     const itens = lerCarrinho().flatMap((item) => item.produtos.map((produto) => {
       const roupa = roupas.find((peca) => peca.id === produto.id);
       return roupa ? { id: roupa.id, nome: roupa.nome, precoCentavos: roupa.precoCentavos, tamanho: produto.tamanho, marca: roupa.marca } : null;
@@ -141,5 +156,5 @@ export function useLoja() {
     }
   }
 
-  return { roupas, carregando, carrinho, cotacaoSacola, erro, setErro, compraConcluida, setCompraConcluida, comprando, adicionar, remover, comprar };
+  return { roupas, carregando, carrinho, cotacaoSacola, erro, setErro, compraConcluida, setCompraConcluida, comprando, bloqueado: checkoutPendente.bloqueado, adicionar, remover, comprar };
 }

@@ -148,6 +148,13 @@ export async function reservarRoupas(checkoutId: string, roupas: DadosRoupa[]): 
   return Number(resultado.total) === 1;
 }
 
+export async function checkoutEstaAtivo(checkoutId: string): Promise<boolean> {
+  const [resultado] = await banco()`SELECT EXISTS (
+    SELECT 1 FROM checkout_reservas WHERE checkout_id = ${checkoutId} AND status = 'ACTIVE'
+  ) AS ativo`;
+  return Boolean(resultado.ativo);
+}
+
 export async function aplicarEventoCheckout(eventId: string, checkoutId: string, evento: "CHECKOUT_PAID" | "CHECKOUT_CANCELED" | "CHECKOUT_EXPIRED") {
   const status = evento === "CHECKOUT_PAID" ? "PAID" : evento === "CHECKOUT_CANCELED" ? "CANCELED" : "EXPIRED";
   const [resultado] = await banco()`

@@ -15,6 +15,12 @@
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body { margin: 0; color: var(--text); background: #fff; font-family: var(--sans); font-size: 14px; font-weight: 300; }
+.checkout-pendente { position: relative; z-index: 40; display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 10px 22px; min-height: 56px; padding: 10px 22px; background: #241f1b; color: #fff; text-align: center; font-size: 13px; }
+.checkout-pendente-acoes { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px; }
+.checkout-pendente a, .checkout-pendente button { display: inline-flex; align-items: center; min-height: 34px; padding: 7px 12px; border: 1px solid #d5ba85; background: transparent; color: #fff; font: inherit; font-size: 12px; cursor: pointer; }
+.checkout-pendente a { background: #d5ba85; color: #241f1b; }
+.checkout-pendente button:disabled { opacity: .6; cursor: wait; }
+body:has(.checkout-pendente) .site-header { position: relative; top: auto; }
 button, input { font: inherit; }
 button { cursor: pointer; }
 a { color: inherit; text-decoration: none; }
