@@ -22,14 +22,13 @@ type Filtros = {
   precoMax: string;
   dataInicio: string;
   dataFim: string;
-  parcelas: string;
 };
 type Parametros = Record<string, string | string[] | undefined>;
 const parametrosVazios: Parametros = {};
 
 const filtrosVazios: Filtros = {
   nome: "", categoria: "", tipo: "", tamanho: "", cor: "", marca: "", estampa: "",
-  precoMin: "", precoMax: "", dataInicio: "", dataFim: "", parcelas: "",
+  precoMin: "", precoMax: "", dataInicio: "", dataFim: "",
 };
 const camposFiltro = Object.keys(filtrosVazios) as (keyof Filtros)[];
 
@@ -78,8 +77,7 @@ function corresponde(roupa: Roupa, filtros: Filtros): boolean {
     (minimo === null || roupa.precoCentavos >= minimo) &&
     (maximo === null || roupa.precoCentavos <= maximo) &&
     (!filtros.dataInicio || roupa.dataLancamento >= filtros.dataInicio) &&
-    (!filtros.dataFim || roupa.dataLancamento <= filtros.dataFim) &&
-    (!filtros.parcelas || roupa.quantidadeParcelas === Number(filtros.parcelas));
+    (!filtros.dataFim || roupa.dataLancamento <= filtros.dataFim);
 }
 
 export function PaginaCatalogo({ modo, parametros = parametrosVazios }: { modo: Modo; parametros?: Parametros }) {
@@ -169,7 +167,6 @@ export function PaginaCatalogo({ modo, parametros = parametrosVazios }: { modo: 
         <label>Cor<select value={rascunho.cor} onChange={(event) => alterar("cor", event.target.value)}><option value="">Todas</option>{cores.map((cor) => <option key={cor} value={cor}>{cor}</option>)}</select></label>
         <label>Marca<select value={rascunho.marca} onChange={(event) => alterar("marca", event.target.value)}><option value="">Todas</option>{marcas.map((marca) => <option key={marca} value={marca}>{marca}</option>)}</select></label>
         <label>Estampa<select value={rascunho.estampa} onChange={(event) => alterar("estampa", event.target.value)}><option value="">Todas</option><option value="sim">Estampadas</option><option value="nao">Lisas</option></select></label>
-        <label>Parcelas<select value={rascunho.parcelas} onChange={(event) => alterar("parcelas", event.target.value)}><option value="">Todas</option>{Array.from({ length: 12 }, (_, index) => index + 1).map((quantidade) => <option key={quantidade} value={quantidade}>{quantidade}x</option>)}</select></label>
         <label>Preço mínimo (R$)<input type="number" min="0" step="0.01" inputMode="decimal" value={rascunho.precoMin} onChange={(event) => alterar("precoMin", event.target.value)} placeholder="0,00" /></label>
         <label>Preço máximo (R$)<input type="number" min="0" step="0.01" inputMode="decimal" value={rascunho.precoMax} onChange={(event) => alterar("precoMax", event.target.value)} placeholder="Sem limite" /></label>
         <label>Lançadas a partir de<input type="date" value={rascunho.dataInicio} onChange={(event) => alterar("dataInicio", event.target.value)} /></label>
