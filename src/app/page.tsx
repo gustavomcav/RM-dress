@@ -27,11 +27,16 @@ export default function Home() {
   const [calcinhaId, setCalcinhaId] = useState("");
   const [cotacaoConjunto, setCotacaoConjunto] = useState<Cotacao | null>(null);
   const [segurandoHero, setSegurandoHero] = useState(true);
+  const [imagemHeroPronta, setImagemHeroPronta] = useState(false);
 
   useEffect(() => {
-    const tempo = window.setTimeout(() => setSegurandoHero(false), 500);
+    const tempo = window.setTimeout(() => setSegurandoHero(false), 3000);
     return () => window.clearTimeout(tempo);
   }, []);
+
+  useEffect(() => {
+    if (!loja.carregando && imagemHeroPronta) setSegurandoHero(false);
+  }, [loja.carregando, imagemHeroPronta]);
 
   const tops = loja.roupas.filter((roupa) => roupa.tipo === "top");
   const calcinhas = loja.roupas.filter((roupa) => roupa.tipo === "calcinha");
@@ -90,7 +95,11 @@ export default function Home() {
     if (await loja.adicionar([top.id, calcinha.id])) setSacolaAberta(true);
   }
 
-  return <main className={segurandoHero ? "home-loading" : undefined}>
+  return <main className={segurandoHero ? "home-loading" : "home-ready"} aria-busy={segurandoHero}>
+    <div className="home-splash" role="status" aria-live="polite" aria-hidden={!segurandoHero}>
+      <span className="home-splash-logo">RM <em>Dress</em></span>
+      <span className="home-splash-text">Preparando sua experiência</span>
+    </div>
     <header className="site-header"><nav className="header-pill" aria-label="Navegação principal">
       <div className="header-links"><a href="#novidades">Novidades</a><a href="/roupas?categoria=biquinis">Biquínis</a><a href="/roupas?tipo=maio">Maiôs</a><a href="/roupas?tipo=saida">Saídas</a></div>
       <button className="icon-button mobile-menu" type="button" onClick={() => setMenuAberto(!menuAberto)} aria-label={menuAberto ? "Fechar menu" : "Abrir menu"} aria-expanded={menuAberto}>{menuAberto ? <X size={20} strokeWidth={1.25} /> : <Menu size={20} strokeWidth={1.25} />}</button>
@@ -101,7 +110,7 @@ export default function Home() {
       {buscaAberta && <form className="search-panel" onSubmit={buscarRoupas}><label htmlFor="search-input">Pesquisar peças pelo nome</label><div><input id="search-input" type="search" placeholder="Nome da peça..." autoFocus value={busca} onChange={(event) => setBusca(event.target.value)} /><button type="submit" aria-label="Ver resultados"><ArrowRight size={18} strokeWidth={1.25} /></button></div></form>}
     </header>
 
-    <section className="hero" id="inicio" aria-labelledby="hero-title"><Image className="hero-image" src="/assets/hero-praia.jpg" alt="Mulher caminhando na praia ao pôr do sol" fill priority sizes="100vw" /><div className="hero-overlay" /><div className="hero-content container"><p className="eyebrow">New Collection 2027</p><h1 id="hero-title">Solar &amp; Atemporal</h1><p className="hero-description">Peças desenhadas para iluminar a silhueta com tecidos especiais e acabamentos que acompanham cada instante do verão.</p><div className="hero-buttons"><a className="button button-gold" href="#novidades">Ver coleção <ArrowRight size={15} strokeWidth={1.25} /></a><a className="button button-outline" href="#monte-seu-conjunto">Monte seu conjunto <ArrowRight size={15} strokeWidth={1.25} /></a></div></div><span className="hero-side-note">RM DRESS · SUMMER 2027</span></section>
+    <section className="hero" id="inicio" aria-labelledby="hero-title"><Image className="hero-image" src="/assets/hero-praia.jpg" alt="Mulher caminhando na praia ao pôr do sol" fill preload fetchPriority="high" sizes="100vw" onLoad={() => setImagemHeroPronta(true)} onError={() => setImagemHeroPronta(true)} /><div className="hero-overlay" /><div className="hero-content container"><p className="eyebrow">New Collection 2027</p><h1 id="hero-title">Solar &amp; Atemporal</h1><p className="hero-description">Peças desenhadas para iluminar a silhueta com tecidos especiais e acabamentos que acompanham cada instante do verão.</p><div className="hero-buttons"><a className="button button-gold" href="#novidades">Ver coleção <ArrowRight size={15} strokeWidth={1.25} /></a><a className="button button-outline" href="#monte-seu-conjunto">Monte seu conjunto <ArrowRight size={15} strokeWidth={1.25} /></a></div></div><span className="hero-side-note">RM DRESS · SUMMER 2027</span></section>
 
     <section className="novidades section-space" id="novidades" aria-labelledby="novidades-title"><div className="container"><div className="section-heading"><h2 className="section-title" id="novidades-title">Novidades</h2><a className="section-link" href="/novidades">Ver todas <ArrowRight size={16} strokeWidth={1.25} /></a></div><div className="category-grid">{novidades.map((roupa) => <button className="category-card category-button" type="button" key={roupa.id} onClick={() => abrirRoupa(roupa)}><div className="category-image"><Foto roupa={roupa} sizes="(max-width: 640px) 100vw, 33vw" /></div><div className="category-caption"><h3>{nomeComMarca(roupa)}</h3><div className="category-price"><span>{roupa.rotuloTipo} · Tam. {roupa.tamanho} · {formatarPreco(roupa.precoCentavos)}</span><small>{roupa.parcelamentoTexto}</small></div></div></button>)}</div>{novidades.length === 0 && <p className="catalog-empty">Novas peças chegam em breve.</p>}</div></section>
 

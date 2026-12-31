@@ -51,6 +51,14 @@ img { display: block; }
 .search-panel button { border: 0; background: none; }
 
 body:has(.home-loading) { overflow: hidden; }
+.home-loading > :not(.home-splash) { opacity: 0; pointer-events: none; }
+.home-ready > :not(.home-splash) { opacity: 1; transition: opacity .3s ease; }
+.home-splash { position: fixed; z-index: 100; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; background: var(--sand); color: var(--black); transition: opacity .3s ease, visibility .3s ease; }
+.home-ready .home-splash { opacity: 0; visibility: hidden; pointer-events: none; }
+.home-splash-logo { font-family: var(--serif); font-size: clamp(48px, 7vw, 74px); line-height: 1; }
+.home-splash-logo em { color: var(--gold-dark); font-style: normal; }
+.home-splash-text { color: var(--muted); font-size: 10px; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; }
+@media (prefers-reduced-motion: reduce) { .home-splash, .home-ready > :not(.home-splash) { transition: none; } }
 .hero { position: relative; height: min(810px, 83vh); min-height: 610px; overflow: hidden; background: var(--black); color: #fff; }
 .hero-image { object-fit: cover; object-position: center 50%; }
 .hero-overlay { position: absolute; inset: 0; background: linear-gradient(90deg, #050505cb 0%, #050505a6 35%, #05050562 68%, #05050538 100%), linear-gradient(0deg, #0505054f, transparent 25%); }
